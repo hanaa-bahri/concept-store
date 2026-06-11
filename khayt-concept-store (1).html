@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KHAYT — Concept Store Collaboratif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500;600&family=Noto+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --indigo: #1B3A6B;
+    --indigo-mid: #2a5298;
+    --indigo-pale: #e8eef7;
+    --beige: #D4C5B9;
+    --beige-light: #F5F3F0;
+    --terra: #C85A3A;
+    --terra-light: #f5e8e3;
+    --sage: #4a7a5c;
+    --charcoal: #2A2A2A;
+    --muted: #7a7a7a;
+    --border: rgba(27,58,107,0.12);
+    --white: #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--beige-light);
+    color: var(--charcoal);
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3rem;
+    height: 64px;
+    background: rgba(245,243,240,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    color: var(--indigo);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--indigo); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: var(--indigo);
+    position: relative;
+    overflow: hidden;
+    padding: 6rem 3rem 4rem;
+  }
+
+  .hero::before {
+    content: 'خيط';
+    position: absolute;
+    right: -40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 320px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.04);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .hero-left { animation: fadeUp 1s ease both; }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--beige);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--terra);
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 10vw, 110px);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: #fff;
+    line-height: 0.9;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--beige);
+    margin-bottom: 2rem;
+    line-height: 1.5;
+  }
+
+  .hero-desc {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.9;
+    max-width: 360px;
+  }
+
+  .hero-right {
+    animation: fadeUp 1s 0.2s ease both;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .hero-stat {
+    padding: 2rem 1.5rem;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .hero-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .hero-stat-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    padding: 6rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 3rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--terra);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--indigo);
+    line-height: 1.1;
+  }
+
+  .section-desc {
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 280px;
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  /* ── NAMING ── */
+  .names-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .name-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .name-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(27,58,107,0.08);
+  }
+
+  .name-card.featured {
+    background: var(--indigo);
+    border-color: var(--indigo);
+  }
+
+  .name-card.featured .name-label { color: #fff; }
+  .name-card.featured .name-arabic { color: rgba(255,255,255,0.4); }
+  .name-card.featured .name-meaning { color: var(--beige); }
+  .name-card.featured .name-pos { color: rgba(255,255,255,0.6); }
+
+  .featured-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terra);
+    background: rgba(200,90,58,0.15);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 1.2rem;
+  }
+
+  .name-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--indigo);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .name-arabic {
+    font-size: 28px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .name-meaning {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--indigo-mid);
+    margin-bottom: 0.75rem;
+  }
+
+  .name-pos {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .name-card:not(.featured) .name-label {
+    font-size: 22px;
+  }
+
+  /* ── PALETTE ── */
+  .palette-strip {
+    display: flex;
+    height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .swatch-big {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem;
+    transition: flex 0.4s ease;
+    cursor: default;
+  }
+
+  .swatch-big:hover { flex: 2; }
+
+  .swatch-big .sw-name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .swatch-big .sw-hex {
+    font-size: 10px;
+    font-family: monospace;
+    opacity: 0.7;
+  }
+
+  .swatch-big .sw-role {
+    font-size: 10px;
+    opacity: 0.6;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  .palette-usage {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .palette-tip {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+  }
+
+  .palette-tip-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .palette-tip p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .typo-showcase {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .typo-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    overflow: hidden;
+  }
+
+  .typo-card.span2 { grid-column: span 2; }
+
+  .typo-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .typo-role-tag {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--terra);
+    background: var(--terra-light);
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .typo-font-name {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ── MOODBOARD ── */
+  .mood-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .mood-card {
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--border);
+  }
+
+  .mood-visual {
+    height: 160px;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.25rem;
+    position: relative;
+  }
+
+  .mood-zone-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.1;
+  }
+
+  .mood-body {
+    padding: 1.5rem;
+  }
+
+  .mood-item {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .mood-item:last-child { border-bottom: none; }
+
+  .mood-icon {
+    font-size: 12px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .mood-item p {
+    font-size: 11px;
+    color: var(--charcoal);
+    line-height: 1.5;
+  }
+
+  .mood-item span {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  /* ── PLAN ── */
+  .plan-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .plan-top {
+    background: var(--indigo);
+    padding: 1.25rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .plan-top h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 20px;
+    color: #fff;
+    letter-spacing: 0.1em;
+  }
+
+  .plan-top p {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .plan-content {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+  }
+
+  .plan-svg-wrap {
+    padding: 2rem;
+    border-right: 1px solid var(--border);
+    background: var(--indigo-pale);
+    display: flex;
+    align-items: center;
+  }
+
+  .plan-legend {
+    padding: 2rem;
+  }
+
+  .legend-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .legend-row:last-child { border-bottom: none; }
+
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .legend-info { flex: 1; }
+
+  .legend-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--charcoal);
+    display: block;
+  }
+
+  .legend-detail {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .legend-size {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--indigo);
+  }
+
+  /* ── EXPERIENCES ── */
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .exp-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .exp-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(27,58,107,0.1);
+  }
+
+  .exp-header {
+    padding: 1.75rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .exp-num {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--terra);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .exp-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--indigo);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .exp-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .exp-body {
+    padding: 1.5rem 1.75rem;
+  }
+
+  .exp-row {
+    display: flex;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exp-row:last-child { border-bottom: none; }
+
+  .exp-key {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    min-width: 60px;
+    padding-top: 1px;
+  }
+
+  .exp-val {
+    font-size: 11px;
+    color: var(--charcoal);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .exp-accent {
+    height: 3px;
+    width: 100%;
+  }
+
+  /* ── MERCH ── */
+  .merch-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .merch-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+  }
+
+  .merch-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .merch-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .merch-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--indigo);
+    letter-spacing: 0.03em;
+  }
+
+  .merch-list {
+    list-style: none;
+  }
+
+  .merch-list li {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 5px 0 5px 16px;
+    position: relative;
+    line-height: 1.5;
+    border-bottom: 1px solid rgba(27,58,107,0.06);
+  }
+
+  .merch-list li:last-child { border-bottom: none; }
+
+  .merch-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--terra);
+  }
+
+  /* ── PITCH ── */
+  .pitch-wrap {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .pitch-sidebar {
+    background: var(--indigo);
+    padding: 3rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pitch-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .pitch-brand-ar {
+    font-size: 32px;
+    color: rgba(255,255,255,0.25);
+    margin-bottom: 1.5rem;
+  }
+
+  .pitch-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--beige);
+    line-height: 1.6;
+    border-left: 2px solid var(--terra);
+    padding-left: 1rem;
+    margin-bottom: auto;
+  }
+
+  .pitch-pillars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2rem;
+  }
+
+  .pillar-tag {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.08);
+    padding: 5px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    width: fit-content;
+  }
+
+  .pitch-content {
+    padding: 3rem;
+  }
+
+  .pitch-content p {
+    font-size: 13px;
+    color: var(--charcoal);
+    line-height: 1.9;
+    margin-bottom: 1.25rem;
+  }
+
+  .pitch-content p:last-child { margin-bottom: 0; }
+
+  .pitch-highlight {
+    font-weight: 600;
+    color: var(--indigo);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--indigo);
+    padding: 3rem;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(255,255,255,0.45);
+  }
+
+  /* ── DIVIDERS ── */
+  .full-bleed {
+    background: var(--white);
+    padding: 6rem 3rem;
+  }
+
+  .full-bleed-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .full-bleed-indigo {
+    background: var(--indigo-pale);
+    padding: 6rem 3rem;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── LANG SWITCHER ── */
+  .lang-switcher {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(27,58,107,0.07);
+    border-radius: 20px;
+    padding: 3px;
+    margin-left: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .lang-btn {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 16px;
+    transition: background 0.2s, color 0.2s;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .lang-btn.active {
+    background: var(--indigo);
+    color: #fff;
+  }
+
+  .lang-btn:hover:not(.active) {
+    color: var(--indigo);
+  }
+
+  /* RTL support */
+  body.rtl {
+    direction: rtl;
+    text-align: right;
+    font-family: 'Noto Sans Arabic', 'Montserrat', sans-serif;
+  }
+
+  body.rtl .hero-eyebrow::before { display: none; }
+  body.rtl .hero-eyebrow::after {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--terra);
+  }
+
+  body.rtl .section-desc { text-align: left; }
+  body.rtl .hero-desc { margin-right: 0; margin-left: auto; }
+
+  body.rtl .pitch-tagline {
+    border-left: none;
+    border-right: 2px solid var(--terra);
+    padding-left: 0;
+    padding-right: 1rem;
+  }
+
+  body.rtl .merch-list li {
+    padding-left: 0;
+    padding-right: 16px;
+  }
+
+  body.rtl .merch-list li::before {
+    left: auto;
+    right: 0;
+  }
+
+  body.rtl nav {
+    flex-direction: row-reverse;
+  }
+
+  body.rtl .nav-links {
+    flex-direction: row-reverse;
+  }
+
+  /* ── RENDER SLOTS ── */
+  .render-section {
+    margin-top: 3rem;
+  }
+
+  .render-section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .render-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--terra);
+  }
+
+  .render-hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .render-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .render-slot {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .render-slot:first-child {
+    grid-column: span 2;
+  }
+
+  .render-placeholder {
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: linear-gradient(135deg, var(--indigo-pale) 0%, #dde4f0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .render-placeholder.render-wide {
+    aspect-ratio: 16/7;
+  }
+
+  .render-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(27,58,107,0.04) 28px, rgba(27,58,107,0.04) 29px),
+      repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(27,58,107,0.04) 28px, rgba(27,58,107,0.04) 29px);
+  }
+
+  .render-placeholder-inner {
+    text-align: center;
+    z-index: 1;
+    position: relative;
+  }
+
+  .render-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 300;
+    color: rgba(27,58,107,0.15);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .render-slot-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--indigo);
+    opacity: 0.5;
+    margin-bottom: 4px;
+  }
+
+  .render-slot-sub {
+    font-size: 10px;
+    color: var(--muted);
+    opacity: 0.7;
+    border: 1px dashed rgba(27,58,107,0.25);
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-top: 6px;
+  }
+
+  .render-caption {
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .render-zone-tag {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 0.75rem;
+  }
+
+  .render-caption-text strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--indigo);
+    margin-bottom: 4px;
+  }
+
+  .render-caption-text p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 0.75rem;
+  }
+
+  .render-prompt-box {
+    background: var(--beige-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .render-prompt-label {
+    display: block;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 5px;
+  }
+
+  .render-prompt-text {
+    font-size: 10.5px;
+    color: var(--charcoal);
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  @media (max-width: 900px) {
+    .render-grid { grid-template-columns: 1fr; }
+    .render-slot:first-child { grid-column: span 1; }
+    .render-placeholder.render-wide { aspect-ratio: 4/3; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .names-grid { grid-template-columns: 1fr; }
+    .mood-grid, .exp-grid { grid-template-columns: 1fr; }
+    .merch-layout { grid-template-columns: 1fr; }
+    .pitch-wrap { grid-template-columns: 1fr; }
+    .plan-content { grid-template-columns: 1fr; }
+    .section { padding: 4rem 1.5rem; }
+    .full-bleed, .full-bleed-indigo { padding: 4rem 1.5rem; }
+    .palette-usage { grid-template-columns: 1fr; }
+    .typo-showcase { grid-template-columns: 1fr; }
+    .typo-card.span2 { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">KHAYT</a>
+  <ul class="nav-links">
+    <li><a href="#identite" data-i18n="nav_identity">Identité</a></li>
+    <li><a href="#moodboard" data-i18n="nav_moodboard">Moodboard</a></li>
+    <li><a href="#plan" data-i18n="nav_plan">Plan</a></li>
+    <li><a href="#experiences" data-i18n="nav_experiences">Expériences</a></li>
+    <li><a href="#merch" data-i18n="nav_merch">Merchandising</a></li>
+    <li><a href="#pitch" data-i18n="nav_pitch">Pitch</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn" onclick="setLang('fr')">FR</button>
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('ar')">AR</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow" data-i18n="hero_eyebrow">Concept Store Collaboratif — Maroc</div>
+      <h1 class="hero-title">KHAYT</h1>
+      <p class="hero-tagline" data-i18n="hero_tagline">"Chaque fil raconte une histoire.<br>La tienne commence ici."</p>
+      <p class="hero-desc" data-i18n="hero_desc">Un concept store dédié à la mode durable marocaine — espace de rencontre entre tradition artisanale et design contemporain. Textile éthique, expériences immersives, collaborations locales.</p>
+    </div>
+    <div class="hero-right">
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num">120</div>
+          <div class="hero-stat-label" data-i18n="stat_sqm">m² au total</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">3</div>
+          <div class="hero-stat-label" data-i18n="stat_zones">Zones distinctes</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">100%</div>
+          <div class="hero-stat-label" data-i18n="stat_trace">Traçabilité</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">0</div>
+          <div class="hero-stat-label" data-i18n="stat_fast">Fast-fashion</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 01 — NAMING -->
+<div class="full-bleed" id="identite">
+  <div class="full-bleed-inner">
+    <div class="section-header reveal">
+      <div>
+        <span class="section-num" data-i18n="s01_num">01 — Nommer</span>
+        <h2 class="section-title" data-i18n="s01_title">Le nom du concept</h2>
+      </div>
+      <p class="section-desc" data-i18n="s01_desc">Quatre propositions ancrées dans la culture marocaine — une recommandation forte.</p>
+    </div>
+    <div class="names-grid reveal">
+      <div class="name-card featured">
+        <span class="featured-badge" data-i18n="recommended">Recommandé</span>
+        <div class="name-label">KHAYT</div>
+        <div class="name-arabic">خيط</div>
+        <p class="name-meaning" data-i18n="khayt_meaning">Le fil — référence au tissage traditionnel marocain</p>
+        <p class="name-pos" data-i18n="khayt_desc">Court, mémorable, culturellement ancré. Fonctionne aussi bien en français qu'en arabe. Évoque le métier, la connexion, la durabilité.</p>
+      </div>
+      <div class="name-card">
+        <div class="name-label">LOOM COLLECTIVE</div>
+        <div class="name-arabic" style="font-size:18px; color:var(--beige);" data-i18n="loom_sub">Métier à tisser</div>
+        <p class="name-meaning" data-i18n="loom_meaning">Approche collaborative</p>
+        <p class="name-pos" data-i18n="loom_desc">Moderne, inclusif, lisible à l'international.</p>
+      </div>
+      <div class="name-card">
+        <div class="name-label">TBILKA</div>
+        <div class="name-arabic" style="font-size:18px; color:var(--beige);">تبيلكة</div>
+        <p class="name-meaning" data-i18n="tbilka_meaning">Technique de teinture indigo</p>
+        <p class="name-pos" data-i18n="tbilka_desc">Authentique, artisanal, éco-responsable.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 02 — PALETTE -->
+<section class="section">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-num">02 — Identité visuelle</span>
+      <h2 class="section-title">Palette de couleurs</h2>
+    </div>
+    <p class="section-desc">Inspirée des teintures naturelles, des terres et des architectures marocaines.</p>
+  </div>
+
+  <div class="palette-strip reveal">
+    <div class="swatch-big" style="background:#1B3A6B;">
+      <p class="sw-name" style="color:#fff;">Indigo foncé</p>
+      <p class="sw-hex" style="color:rgba(255,255,255,0.6);">#1B3A6B</p>
+      <p class="sw-role" style="color:rgba(255,255,255,0.5);">Principal</p>
+    </div>
+    <div class="swatch-big" style="background:#D4C5B9;">
+      <p class="sw-name" style="color:#2A2A2A;">Beige naturel</p>
+      <p class="sw-hex" style="color:rgba(0,0,0,0.5);">#D4C5B9</p>
+      <p class="sw-role" style="color:rgba(0,0,0,0.4);">Secondaire</p>
+    </div>
+    <div class="swatch-big" style="background:#C85A3A;">
+      <p class="sw-name" style="color:#fff;">Terracotta</p>
+      <p class="sw-hex" style="color:rgba(255,255,255,0.6);">#C85A3A</p>
+      <p class="sw-role" style="color:rgba(255,255,255,0.5);">Accent</p>
+    </div>
+    <div class="swatch-big" style="background:#F5F3F0; border: 1px solid #ddd;">
+      <p class="sw-name" style="color:#2A2A2A;">Blanc cassé</p>
+      <p class="sw-hex" style="color:rgba(0,0,0,0.4);">#F5F3F0</p>
+      <p class="sw-role" style="color:rgba(0,0,0,0.35);">Fond</p>
+    </div>
+    <div class="swatch-big" style="background:#2A2A2A;">
+      <p class="sw-name" style="color:#fff;">Noir charbon</p>
+      <p class="sw-hex" style="color:rgba(255,255,255,0.5);">#2A2A2A</p>
+      <p class="sw-role" style="color:rgba(255,255,255,0.4);">Texte</p>
+    </div>
+  </div>
+
+  <div class="palette-usage reveal">
+    <div class="palette-tip">
+      <div class="palette-tip-dot" style="background:#1B3A6B;"></div>
+      <p>Indigo sur les vitrines et l'identité principale — accrocheur à distance, ancré culturellement.</p>
+    </div>
+    <div class="palette-tip">
+      <div class="palette-tip-dot" style="background:#C85A3A;"></div>
+      <p>Terracotta pour les accents, l'éclairage ambiant et les éléments décoratifs — chaleur nord-africaine.</p>
+    </div>
+    <div class="palette-tip">
+      <div class="palette-tip-dot" style="background:#F5F3F0;"></div>
+      <p>Blanc cassé pour les fonds intérieurs — pureté, minimalisme et espace de respiration.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 02b — TYPOGRAPHY -->
+<div class="full-bleed-indigo">
+  <div class="full-bleed-inner">
+    <div class="section-header reveal">
+      <div>
+        <span class="section-num">02 — Identité visuelle</span>
+        <h2 class="section-title">Charte typographique</h2>
+      </div>
+      <p class="section-desc">Luxe accessible. Hiérarchie claire. Sensation artisanale.</p>
+    </div>
+
+    <div class="typo-showcase reveal">
+      <div class="typo-card span2">
+        <div class="typo-meta-row">
+          <span class="typo-role-tag">Logo & Titres</span>
+          <span class="typo-font-name">Cormorant Garamond Light</span>
+        </div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:72px; font-weight:300; color:var(--indigo); letter-spacing:0.1em; line-height:1;">KHAYT</div>
+      </div>
+      <div class="typo-card">
+        <div class="typo-meta-row">
+          <span class="typo-role-tag">Sous-titres</span>
+          <span class="typo-font-name">Montserrat Medium 500</span>
+        </div>
+        <p style="font-family:'Montserrat',sans-serif; font-size:18px; font-weight:500; color:var(--indigo); letter-spacing:0.04em;">Collections durables</p>
+        <p style="font-family:'Montserrat',sans-serif; font-size:14px; font-weight:500; color:var(--muted); margin-top:8px; letter-spacing:0.04em;">Artisans partenaires</p>
+      </div>
+      <div class="typo-card">
+        <div class="typo-meta-row">
+          <span class="typo-role-tag">Packaging</span>
+          <span class="typo-font-name">Cormorant Garamond Italic</span>
+        </div>
+        <p style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:22px; font-weight:300; color:var(--charcoal); line-height:1.5;">Fait à la main,<br>avec soin.</p>
+      </div>
+      <div class="typo-card">
+        <div class="typo-meta-row">
+          <span class="typo-role-tag">Corps de texte</span>
+          <span class="typo-font-name">Montserrat Regular 400</span>
+        </div>
+        <p style="font-family:'Montserrat',sans-serif; font-size:13px; color:var(--muted); line-height:1.9;">Descriptions produits, signalétique en magasin et étiquettes. Minimum 18px en affichage mural pour la lisibilité.</p>
+      </div>
+      <div class="typo-card">
+        <div class="typo-meta-row">
+          <span class="typo-role-tag">Étiquettes</span>
+          <span class="typo-font-name">Montserrat Light + Uppercase</span>
+        </div>
+        <div style="font-size:10px; font-weight:300; letter-spacing:0.2em; text-transform:uppercase; color:var(--indigo); line-height:2.2;">
+          <div>LIN NATUREL — MARRAKECH</div>
+          <div style="color:var(--terra);">350 MAD</div>
+          <div style="color:var(--muted); font-size:9px;">Coopérative Azemmour · Teinture naturelle</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 03 — MOODBOARD -->
+<section class="section" id="moodboard">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-num">03 — Moodboard</span>
+      <h2 class="section-title">Trois zones, trois ambiances</h2>
+    </div>
+    <p class="section-desc">De l'accueil sensoriel à l'atelier participatif.</p>
+  </div>
+
+  <div class="mood-grid reveal">
+    <div class="mood-card">
+      <div class="mood-visual" style="background: linear-gradient(160deg, #1B3A6B 0%, #2a5298 100%);">
+        <div class="mood-zone-label">Zone<br>Découverte</div>
+      </div>
+      <div class="mood-body">
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Béton poli + tadelakt marocain</p><span>Matières brutes, authenticité</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Spots LED blanc chaud 3000K</p><span>Lumière naturelle maximale</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Racks métalliques + grand miroir</p><span>Épuré, aéré</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Textiles en dégradé de couleur</p><span>Guide visuel du regard</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mood-card">
+      <div class="mood-visual" style="background: linear-gradient(160deg, #C85A3A 0%, #a03d20 100%);">
+        <div class="mood-zone-label">Zone<br>Ateliers</div>
+      </div>
+      <div class="mood-body">
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Tables bois brut + paniers tressés</p><span>Artisanat visible</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Métier à tisser exposé et actif</p><span>Processus = valeur ajoutée</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Lumière diffuse, lampadaires arc</p><span>Chaleur et intimité</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Peaux de teinture suspendues</p><span>Transparence du savoir-faire</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mood-card">
+      <div class="mood-visual" style="background: linear-gradient(160deg, #4a7a5c 0%, #2d5a3e 100%);">
+        <div class="mood-zone-label">Vestiaires<br>& Caisse</div>
+      </div>
+      <div class="mood-body">
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Bois clair + rideaux lin indigo</p><span>Luxe naturel, discret</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Spot 4000K rendu couleur exact</p><span>Perception fidèle du textile</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Peignoir KHAYT fourni</p><span>Détail premium inoubliable</span></div>
+        </div>
+        <div class="mood-item">
+          <span class="mood-icon">◼</span>
+          <div><p>Spritz parfumé marocain</p><span>Expérience sensorielle totale</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 04 — PLAN -->
+<div class="full-bleed" id="plan">
+  <div class="full-bleed-inner">
+    <div class="section-header reveal">
+      <div>
+        <span class="section-num">04 — Aménagement</span>
+        <h2 class="section-title">Plan d'aménagement 120 m²</h2>
+      </div>
+      <p class="section-desc">Flux circulaire — de l'entrée à la caisse, chaque pas est pensé.</p>
+    </div>
+
+    <!-- FLOOR PLAN + LEGEND -->
+    <div class="plan-wrap reveal">
+      <div class="plan-top">
+        <h3>Vue 2D — Sens de circulation client</h3>
+        <p>120 m² · Concept store premium</p>
+      </div>
+      <div class="plan-content">
+        <div class="plan-svg-wrap">
+          <svg viewBox="0 0 520 400" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
+            <defs>
+              <marker id="arr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#1B3A6B" opacity="0.55"/>
+              </marker>
+              <marker id="arrW" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#fff" opacity="0.8"/>
+              </marker>
+            </defs>
+
+            <!-- ═══ STREET / FACADE (top band) ═══ -->
+            <rect x="0" y="0" width="520" height="38" fill="#1B3A6B" opacity="0.06"/>
+            <text x="260" y="14" text-anchor="middle" font-size="8.5" fill="#1B3A6B" opacity="0.45" font-weight="600" font-family="Montserrat,sans-serif" letter-spacing="3">RUE / FAÇADE</text>
+
+            <!-- Vitrine Left -->
+            <rect x="30" y="4" width="110" height="30" rx="3" fill="#1B3A6B" opacity="0.14"/>
+            <text x="85" y="23" text-anchor="middle" font-size="8" fill="#1B3A6B" font-weight="600" font-family="Montserrat,sans-serif" letter-spacing="1">VITRINE A</text>
+
+            <!-- Entrance door -->
+            <rect x="210" y="2" width="100" height="34" rx="3" fill="#1B3A6B" opacity="0.22"/>
+            <text x="260" y="17" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" font-family="Montserrat,sans-serif" letter-spacing="1.5">ENTRÉE</text>
+            <text x="260" y="29" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.7)" font-family="Montserrat,sans-serif">↓</text>
+
+            <!-- Vitrine Right -->
+            <rect x="380" y="4" width="110" height="30" rx="3" fill="#1B3A6B" opacity="0.14"/>
+            <text x="435" y="23" text-anchor="middle" font-size="8" fill="#1B3A6B" font-weight="600" font-family="Montserrat,sans-serif" letter-spacing="1">VITRINE B</text>
+
+            <!-- ═══ OUTER WALLS ═══ -->
+            <rect x="30" y="38" width="460" height="330" rx="4" fill="none" stroke="#1B3A6B" stroke-width="2.5"/>
+            <!-- entrance gap in top wall -->
+            <rect x="210" y="35" width="100" height="6" fill="#F5F3F0"/>
+
+            <!-- ═══ ZONE A — ACCUEIL / DÉCOUVERTE (left, front) ═══ -->
+            <!-- 60m²: left 2/3, front half  ~310w × 155h -->
+            <rect x="30" y="44" width="305" height="155" fill="#1B3A6B" opacity="0.06"/>
+            <rect x="30" y="44" width="305" height="3" fill="#1B3A6B" opacity="0.25"/>
+            <!-- Racks (horizontal lines) -->
+            <rect x="55"  y="68" width="55" height="8" rx="2" fill="#1B3A6B" opacity="0.18"/>
+            <rect x="120" y="68" width="55" height="8" rx="2" fill="#1B3A6B" opacity="0.18"/>
+            <rect x="185" y="68" width="55" height="8" rx="2" fill="#1B3A6B" opacity="0.18"/>
+            <rect x="55"  y="84" width="55" height="8" rx="2" fill="#1B3A6B" opacity="0.12"/>
+            <rect x="120" y="84" width="55" height="8" rx="2" fill="#1B3A6B" opacity="0.12"/>
+            <rect x="185" y="84" width="55" height="8" rx="2" fill="#1B3A6B" opacity="0.12"/>
+            <!-- Round table -->
+            <circle cx="260" cy="155" r="18" fill="none" stroke="#1B3A6B" stroke-width="1.2" opacity="0.3"/>
+            <circle cx="260" cy="155" r="3" fill="#1B3A6B" opacity="0.25"/>
+            <!-- Large mirror -->
+            <rect x="250" y="48" width="6" height="60" rx="2" fill="#1B3A6B" opacity="0.2"/>
+            <!-- Zone label -->
+            <text x="130" y="135" text-anchor="middle" font-size="11" fill="#1B3A6B" font-weight="700" font-family="Montserrat,sans-serif" letter-spacing="1.5">ACCUEIL</text>
+            <text x="130" y="152" text-anchor="middle" font-size="9" fill="#2a5298" font-family="Montserrat,sans-serif">Exposition · Découverte · Racks</text>
+            <text x="130" y="168" text-anchor="middle" font-size="9" fill="#1B3A6B" opacity="0.4" font-family="Montserrat,sans-serif">60 m²</text>
+
+            <!-- ═══ ZONE B — VESTIAIRES (right side, full height of store) ═══ -->
+            <!-- 15m²: right strip ~100w × 270h but split: fitting top, checkout mid -->
+            <!-- Vertical divider -->
+            <line x1="336" y1="44" x2="336" y2="368" stroke="#1B3A6B" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.3"/>
+
+            <!-- 3 fitting cabins stacked top-right -->
+            <rect x="340" y="48" width="65" height="55" rx="3" fill="#4a7a5c" opacity="0.1"/>
+            <rect x="340" y="48" width="65" height="3" fill="#4a7a5c" opacity="0.35"/>
+            <rect x="342" y="52" width="28" height="38" rx="2" fill="none" stroke="#4a7a5c" stroke-width="1" opacity="0.4"/>
+            <text x="356" y="75" text-anchor="middle" font-size="7" fill="#4a7a5c" opacity="0.8" font-family="Montserrat,sans-serif">CAB.</text>
+            <rect x="374" y="52" width="28" height="38" rx="2" fill="none" stroke="#4a7a5c" stroke-width="1" opacity="0.4"/>
+            <text x="388" y="75" text-anchor="middle" font-size="7" fill="#4a7a5c" opacity="0.8" font-family="Montserrat,sans-serif">CAB.</text>
+
+            <!-- 3rd cabin below -->
+            <rect x="340" y="107" width="65" height="42" rx="3" fill="#4a7a5c" opacity="0.08"/>
+            <rect x="342" y="110" width="28" height="30" rx="2" fill="none" stroke="#4a7a5c" stroke-width="1" opacity="0.4"/>
+            <text x="356" y="129" text-anchor="middle" font-size="7" fill="#4a7a5c" opacity="0.8" font-family="Montserrat,sans-serif">CAB.</text>
+            <!-- Banquette -->
+            <rect x="374" y="110" width="54" height="12" rx="2" fill="#4a7a5c" opacity="0.2"/>
+            <text x="401" y="120" text-anchor="middle" font-size="6.5" fill="#4a7a5c" opacity="0.7" font-family="Montserrat,sans-serif">BANQ.</text>
+
+            <!-- Vestiaires label -->
+            <text x="404" y="78" text-anchor="middle" font-size="9.5" fill="#4a7a5c" font-weight="700" font-family="Montserrat,sans-serif">VEST.</text>
+            <text x="404" y="91" text-anchor="middle" font-size="7.5" fill="#4a7a5c" opacity="0.6" font-family="Montserrat,sans-serif">15 m²</text>
+
+            <!-- Checkout counter -->
+            <rect x="340" y="157" width="148" height="36" rx="3" fill="#4a7a5c" opacity="0.12"/>
+            <rect x="340" y="157" width="148" height="3" fill="#4a7a5c" opacity="0.3"/>
+            <rect x="354" y="163" width="80" height="20" rx="2" fill="#4a7a5c" opacity="0.18"/>
+            <text x="415" y="179" text-anchor="middle" font-size="9" fill="#4a7a5c" font-weight="700" font-family="Montserrat,sans-serif">CAISSE</text>
+
+            <!-- ═══ ZONE C — ATELIERS (left, back) ═══ -->
+            <!-- Horizontal divider between A and C -->
+            <line x1="30" y1="200" x2="336" y2="200" stroke="#C85A3A" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.35"/>
+
+            <rect x="30" y="200" width="305" height="100" fill="#C85A3A" opacity="0.06"/>
+            <rect x="30" y="200" width="305" height="3" fill="#C85A3A" opacity="0.25"/>
+            <!-- Loom symbol -->
+            <rect x="50"  y="215" width="70" height="50" rx="3" fill="none" stroke="#C85A3A" stroke-width="1.5" opacity="0.45"/>
+            <line x1="50"  y1="235" x2="120" y2="235" stroke="#C85A3A" stroke-width="1" opacity="0.3"/>
+            <line x1="50"  y1="250" x2="120" y2="250" stroke="#C85A3A" stroke-width="1" opacity="0.3"/>
+            <text x="85" y="246" text-anchor="middle" font-size="7" fill="#C85A3A" opacity="0.7" font-family="Montserrat,sans-serif">MÉTIER</text>
+            <!-- Work tables -->
+            <rect x="135" y="215" width="55" height="30" rx="2" fill="#C85A3A" opacity="0.12"/>
+            <text x="163" y="234" text-anchor="middle" font-size="7" fill="#C85A3A" opacity="0.7" font-family="Montserrat,sans-serif">TABLE</text>
+            <rect x="200" y="215" width="55" height="30" rx="2" fill="#C85A3A" opacity="0.12"/>
+            <text x="228" y="234" text-anchor="middle" font-size="7" fill="#C85A3A" opacity="0.7" font-family="Montserrat,sans-serif">TABLE</text>
+            <!-- Zone label -->
+            <text x="175" y="268" text-anchor="middle" font-size="11" fill="#C85A3A" font-weight="700" font-family="Montserrat,sans-serif" letter-spacing="1.5">ZONE ATELIERS</text>
+            <text x="175" y="283" text-anchor="middle" font-size="9" fill="#C85A3A" font-family="Montserrat,sans-serif">Tissage · Teinture · Démonstration</text>
+            <text x="175" y="296" text-anchor="middle" font-size="9" fill="#C85A3A" opacity="0.4" font-family="Montserrat,sans-serif">40 m²</text>
+
+            <!-- ═══ ZONE D — STOCK / SANITAIRES (back right) ═══ -->
+            <rect x="340" y="200" width="148" height="168" rx="3" fill="#aaa" opacity="0.09"/>
+            <rect x="340" y="200" width="148" height="3" fill="#aaa" opacity="0.3"/>
+            <text x="414" y="270" text-anchor="middle" font-size="10" fill="#666" font-weight="600" font-family="Montserrat,sans-serif">STOCK</text>
+            <text x="414" y="285" text-anchor="middle" font-size="8.5" fill="#888" font-family="Montserrat,sans-serif">Sanitaires</text>
+            <text x="414" y="299" text-anchor="middle" font-size="8.5" fill="#888" opacity="0.6" font-family="Montserrat,sans-serif">Accès personnel</text>
+            <text x="414" y="313" text-anchor="middle" font-size="9" fill="#888" opacity="0.4" font-family="Montserrat,sans-serif">5 m²</text>
+
+            <!-- ═══ CIRCULATION ARROWS ═══ -->
+            <!-- Entry → Accueil -->
+            <path d="M260,44 L260,60" stroke="#1B3A6B" stroke-width="1.8" opacity="0.4" fill="none" marker-end="url(#arr)"/>
+            <!-- Accueil → Ateliers -->
+            <path d="M130,199 L130,202" stroke="#1B3A6B" stroke-width="1.8" opacity="0.35" fill="none" marker-end="url(#arr)"/>
+            <!-- Accueil → Vestiaires (right) -->
+            <path d="M335,115 L339,115" stroke="#1B3A6B" stroke-width="1.8" opacity="0.35" fill="none" marker-end="url(#arr)"/>
+            <!-- Ateliers → Caisse -->
+            <path d="M335,250 L339,250" stroke="#C85A3A" stroke-width="1.8" opacity="0.35" fill="none" marker-end="url(#arr)"/>
+
+            <!-- ═══ NORTH ARROW ═══ -->
+            <text x="490" y="372" text-anchor="middle" font-size="8" fill="#1B3A6B" opacity="0.35" font-family="Montserrat,sans-serif">N↑</text>
+
+            <!-- ═══ SCALE BAR ═══ -->
+            <line x1="40" y1="375" x2="140" y2="375" stroke="#1B3A6B" stroke-width="1.5" opacity="0.3"/>
+            <line x1="40" y1="371" x2="40" y2="379" stroke="#1B3A6B" stroke-width="1.5" opacity="0.3"/>
+            <line x1="140" y1="371" x2="140" y2="379" stroke="#1B3A6B" stroke-width="1.5" opacity="0.3"/>
+            <text x="90" y="372" text-anchor="middle" font-size="7.5" fill="#1B3A6B" opacity="0.4" font-family="Montserrat,sans-serif">≈ 5 m</text>
+          </svg>
+        </div>
+        <div class="plan-legend">
+          <p class="legend-title">Zones & dimensions</p>
+          <div class="legend-row">
+            <div class="legend-dot" style="background:#1B3A6B;"></div>
+            <div class="legend-info">
+              <span class="legend-name">Vitrines extérieures</span>
+              <span class="legend-detail">2 vitrines façade, changement mensuel</span>
+            </div>
+            <span class="legend-size">6×2 m</span>
+          </div>
+          <div class="legend-row">
+            <div class="legend-dot" style="background:#2a5298;"></div>
+            <div class="legend-info">
+              <span class="legend-name">Accueil + Exposition</span>
+              <span class="legend-detail">Racks, niches artisans, miroir, table ronde</span>
+            </div>
+            <span class="legend-size">60 m²</span>
+          </div>
+          <div class="legend-row">
+            <div class="legend-dot" style="background:#C85A3A;"></div>
+            <div class="legend-info">
+              <span class="legend-name">Zone Ateliers</span>
+              <span class="legend-detail">Métier à tisser, 2 tables de travail</span>
+            </div>
+            <span class="legend-size">40 m²</span>
+          </div>
+          <div class="legend-row">
+            <div class="legend-dot" style="background:#4a7a5c;"></div>
+            <div class="legend-info">
+              <span class="legend-name">Vestiaires + Caisse</span>
+              <span class="legend-detail">3 cabines, banquette, comptoir caisse</span>
+            </div>
+            <span class="legend-size">15 m²</span>
+          </div>
+          <div class="legend-row">
+            <div class="legend-dot" style="background:#aaa;"></div>
+            <div class="legend-info">
+              <span class="legend-name">Stock + Sanitaires</span>
+              <span class="legend-detail">Accès personnel uniquement</span>
+            </div>
+            <span class="legend-size">5 m²</span>
+          </div>
+          <div style="margin-top:1.5rem; padding-top:1.2rem; border-top:1px solid var(--border);">
+            <p style="font-size:10px; color:var(--muted); line-height:1.8;">
+              <span style="display:inline-block; width:20px; height:1px; background:#1B3A6B; vertical-align:middle; margin-right:6px; opacity:0.5;"></span>Mur porteur<br>
+              <span style="display:inline-block; width:20px; border-top:1.5px dashed #1B3A6B; vertical-align:middle; margin-right:6px; opacity:0.4;"></span>Cloison légère<br>
+              <span style="font-weight:600; color:var(--indigo); margin-right:4px;">→</span>Sens de circulation
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RENDERED IMAGE SLOTS -->
+    <div class="render-section reveal">
+      <div class="render-section-header">
+        <span class="render-label">Rendus d'ambiance</span>
+       
+      </div>
+      <div class="render-grid">
+
+        <!-- IMAGE 1 — FACADE -->
+        <div class="render-slot">
+         <div class="render-placeholder render-wide" style="padding:0; background:none;">
+  <img src="Gemini_Generated_Image_9q13av9q13av9q13.png" alt="Façade KHAYT" 
+       style="width:100%; height:100%; object-fit:cover; display:block;">
+</div>
+          <div class="render-caption">
+            <span class="render-zone-tag" style="background:#1B3A6B22; color:#1B3A6B;">Façade</span>
+            <div class="render-caption-text">
+              <strong>Façade extérieure — vue de rue</strong>
+              <p>Devanture minimaliste indigo foncé, grandes vitrines éclairées, logo KHAYT gravé en laiton, deux mannequins épurés visibles depuis la rue, sol en tadelakt beige, éclairage LED chaud en bandeau, passants flous devant.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- IMAGE 2 — ACCUEIL -->
+        <div class="render-slot">
+          <div class="render-placeholder render-wide" style="padding:0; background:none;">
+  <img src="Gemini_Generated_Image_qowj7hqowj7hqowj.png" alt="Façade KHAYT" 
+       style="width:100%; height:100%; object-fit:cover; display:block;">
+</div>
+          <div class="render-caption">
+            <span class="render-zone-tag" style="background:#1B3A6B22; color:#1B3A6B;">Accueil · 60 m²</span>
+            <div class="render-caption-text">
+              <strong>Zone Accueil & Découverte — vue intérieure</strong>
+              <p>Sol en béton poli, murs en tadelakt beige, racks métalliques noirs avec dégradé de pièces indigo clair à foncé, niches murales encadrées avec fiches artisans, grand miroir arrondi, lumière LED 3000K, table ronde centrale.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- IMAGE 3 — ATELIERS -->
+        <div class="render-slot">
+          <div class="render-placeholder render-wide" style="padding:0; background:none;">
+  <img src="Gemini_Generated_Image_jkfn9ljkfn9ljkfn.png" alt="Façade KHAYT" 
+       style="width:100%; height:100%; object-fit:cover; display:block;">
+</div>
+          <div class="render-caption">
+            <span class="render-zone-tag" style="background:#C85A3A22; color:#C85A3A;">Ateliers · 40 m²</span>
+            <div class="render-caption-text">
+              <strong>Zone Ateliers — tissage & teinture</strong>
+              <p>Métier à tisser traditionnel en bois au centre, deux longues tables en bois brut, paniers tressés, fils colorés suspendus, peaux de teinture indigo accrochées au mur, lampadaires arc arc chaleureux, sol en terre cuite.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- IMAGE 4 — VESTIAIRES -->
+        <div class="render-slot">
+          <div class="render-placeholder render-wide" style="padding:0; background:none;">
+  <img src="Gemini_Generated_Image_88m5sr88m5sr88m5.png" alt="Façade KHAYT" 
+       style="width:100%; height:100%; object-fit:cover; display:block;">
+</div>
+          <div class="render-caption">
+            <span class="render-zone-tag" style="background:#4a7a5c22; color:#4a7a5c;">Vestiaires · 15 m²</span>
+            <div class="render-caption-text">
+              <strong>Zone Vestiaires — rituel d'essayage</strong>
+              <p>Trois cabines en bois clair avec rideaux en lin indigo, banquette rembourrée en tissu beige, spot 4000K rendu couleur fidèle, miroir pleine hauteur, peignoir KHAYT en lin accroché, plantes vertes discrètes, sol parquet chêne.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECTION 05 — EXPERIENCES -->
+<section class="section" id="experiences">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-num">05 — Expériences clients</span>
+      <h2 class="section-title">Trois signatures mémorables</h2>
+    </div>
+    <p class="section-desc">Des moments inoubliables — pas de simples transactions.</p>
+  </div>
+
+  <div class="exp-grid reveal">
+    <div class="exp-card">
+      <div class="exp-accent" style="background:#1B3A6B;"></div>
+      <div class="exp-header">
+        <span class="exp-num">Expérience 01</span>
+        <div class="exp-title">Les Mains du Métier</div>
+        <p class="exp-sub">Atelier participatif de tissage et teinture</p>
+      </div>
+      <div class="exp-body">
+        <div class="exp-row">
+          <span class="exp-key">Format</span>
+          <span class="exp-val">Atelier 2h, maximum 6 personnes par session</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Dates</span>
+          <span class="exp-val">Jeudi & samedi, 14h–16h</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Tarif</span>
+          <span class="exp-val">350 MAD tout inclus — matériel + thé + pâtisserie</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Résultat</span>
+          <span class="exp-val">Pièce créée à emporter, ou offerte à une association locale</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Impact</span>
+          <span class="exp-val">Connexion émotionnelle profonde avec l'artisanat, contenu Instagram organique</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exp-card">
+      <div class="exp-accent" style="background:#C85A3A;"></div>
+      <div class="exp-header">
+        <span class="exp-num">Expérience 02</span>
+        <div class="exp-title">Conversations Colorées</div>
+        <p class="exp-sub">Événement mensuel vernissage + DJ live</p>
+      </div>
+      <div class="exp-body">
+        <div class="exp-row">
+          <span class="exp-key">Format</span>
+          <span class="exp-val">Vernissage mensuel en soirée, 20h–23h</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Public</span>
+          <span class="exp-val">Créatifs, étudiants, influenceurs, familles</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Entrée</span>
+          <span class="exp-val">Gratuite — cocktail marocain inclus</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Programme</span>
+          <span class="exp-val">Expo collaborative · Panel durabilité · DJ live électro marocaine</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Surprise</span>
+          <span class="exp-val">Drop de pièces limitées en fin de soirée</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exp-card">
+      <div class="exp-accent" style="background:#4a7a5c;"></div>
+      <div class="exp-header">
+        <span class="exp-num">Expérience 03</span>
+        <div class="exp-title">Capsule Artisan</div>
+        <p class="exp-sub">Collaboration trimestrielle en édition limitée</p>
+      </div>
+      <div class="exp-body">
+        <div class="exp-row">
+          <span class="exp-key">Format</span>
+          <span class="exp-val">1 collaboration par trimestre, 50–100 pièces numérotées</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Exemple</span>
+          <span class="exp-val">Coopérative Azemmour × teinture indigo naturelle</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Exemple</span>
+          <span class="exp-val">Collectif Street Art Marrakech × pièces peintes à la main</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Tarif</span>
+          <span class="exp-val">+40% vs collection standard — justifié par l'exclusivité</span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-key">Impact</span>
+          <span class="exp-val">Fidélité client · Buzz organique · Soutien direct aux créateurs locaux</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 06 — MERCHANDISING -->
+<div class="full-bleed-indigo" id="merch">
+  <div class="full-bleed-inner">
+    <div class="section-header reveal">
+      <div>
+        <span class="section-num">06 — Merchandising</span>
+        <h2 class="section-title">Présentation des produits</h2>
+      </div>
+      <p class="section-desc">Chaque rayon raconte une histoire. Chaque détail justifie le prix.</p>
+    </div>
+
+    <div class="merch-layout reveal">
+      <div class="merch-card">
+        <div class="merch-head">
+          <div class="merch-icon-box" style="background:var(--indigo-pale);">🏪</div>
+          <h3 class="merch-card-title">Présentation en magasin</h3>
+        </div>
+        <ul class="merch-list">
+          <li>Dégradé indigo (clair → foncé) sur les racks centraux</li>
+          <li>Niches murales par artisan avec courte biographie encadrée</li>
+          <li>Mannequins épurés sans visage — focus sur le textile</li>
+          <li>Zones matières : lin / coton bio / soie teinture naturelle</li>
+          <li>Tables rondes de layering pour composer des outfits</li>
+        </ul>
+      </div>
+
+      <div class="merch-card">
+        <div class="merch-head">
+          <div class="merch-icon-box" style="background:var(--terra-light);">🏷️</div>
+          <h3 class="merch-card-title">Signalétique</h3>
+        </div>
+        <ul class="merch-list">
+          <li>Tags kraft avec icônes durabilité (eau économisée, coton bio)</li>
+          <li>Fiche artisan encadrée sous chaque collection, 50 mots max</li>
+          <li>QR code discret → vidéo du processus de création</li>
+          <li>Conseils d'entretien teinture naturelle sur étiquette accrochée</li>
+        </ul>
+      </div>
+
+      <div class="merch-card">
+        <div class="merch-head">
+          <div class="merch-icon-box" style="background:#e8f4ee;">📦</div>
+          <h3 class="merch-card-title">Packaging premium</h3>
+        </div>
+        <ul class="merch-list">
+          <li>Carton recyclé, logo KHAYT en embossage (pas imprimé)</li>
+          <li>Papier de soie indigo foncé réutilisable comme foulard</li>
+          <li>Ruban en lin naturel + pendentif bois gravé "KHAYT"</li>
+          <li>Surprise : sachet de graines aromatiques marocaines</li>
+          <li>Carton bio artisan + conseils entretien glissés dans la boîte</li>
+        </ul>
+      </div>
+
+      <div class="merch-card">
+        <div class="merch-head">
+          <div class="merch-icon-box" style="background:#f0ece8;">🪟</div>
+          <h3 class="merch-card-title">Vitrines extérieures</h3>
+        </div>
+        <ul class="merch-list">
+          <li>1 mannequin haute couture + 2 accents tissu éparpillés</li>
+          <li>Éclairage dramatique directionnel sur fond indigo</li>
+          <li>Renouvellement mensuel systématique</li>
+          <li>Mise en scène du processus artisanal (outils exposés)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 07 — PITCH -->
+<section class="section" id="pitch">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-num">07 — Pitch deck</span>
+      <h2 class="section-title">Texte de présentation</h2>
+    </div>
+    <p class="section-desc">Pour présenter KHAYT à des partenaires, investisseurs ou jurys.</p>
+  </div>
+
+  <div class="pitch-wrap reveal">
+    <div class="pitch-sidebar">
+      <div>
+        <div class="pitch-brand">KHAYT</div>
+        <div class="pitch-brand-ar">خيط</div>
+        <p class="pitch-tagline">"Chaque fil raconte une histoire. La tienne commence ici."</p>
+      </div>
+      <div class="pitch-pillars">
+        <span class="pillar-tag">Mode durable</span>
+        <span class="pillar-tag">Artisanat marocain</span>
+        <span class="pillar-tag">Expérience immersive</span>
+        <span class="pillar-tag">Impact local direct</span>
+        <span class="pillar-tag">Traçabilité totale</span>
+        <span class="pillar-tag">Zéro greenwashing</span>
+      </div>
+    </div>
+    <div class="pitch-content">
+      <p>KHAYT est un <span class="pitch-highlight">concept store dédié à la mode durable marocaine</span>, pensé comme un espace de rencontre entre tradition artisanale et design contemporain. Bien au-delà d'une simple boutique, KHAYT est une expérience immersive où chaque client devient co-créateur d'une histoire textile.</p>
+      <p>Nous collaborons directement avec des <span class="pitch-highlight">coopératives artisanales et des collectifs créatifs marocains</span> pour proposer des pièces exclusives, traçables et éthiques. Zéro fast-fashion, zéro greenwashing — 100% transparence sur le processus de fabrication. Chaque vêtement porte le nom de l'artisan qui l'a créé.</p>
+      <p>L'espace de 120 m² est structuré en <span class="pitch-highlight">trois zones complémentaires</span> : une zone de découverte sensorielle, un atelier participatif ouvert au public, et des vestiaires conçus comme un rituel de bien-être. Nos trois expériences signature — ateliers de tissage, événements collaboratifs, et capsules artisans en édition limitée — transforment chaque visite en moment de connexion.</p>
+      <p>KHAYT cible une <span class="pitch-highlight">clientèle consciente, urbaine et curieuse</span>, sensible à l'impact de ses achats. Notre modèle crée de la valeur pour toute la chaîne : artisans rémunérés équitablement, clients enrichis culturellement, tissu local renforcé. Ce n'est pas une boutique — c'est un mouvement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">KHAYT</div>
+  <p class="footer-tagline">"Chaque fil raconte une histoire. La tienne commence ici."</p>
+</footer>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">KHAYT</div>
+  <p class="footer-tagline" data-i18n="footer_tagline">"Chaque fil raconte une histoire. La tienne commence ici."</p>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ── TRANSLATIONS ──
+  const translations = {
+    fr: {
+      nav_identity: 'Identité',
+      nav_moodboard: 'Moodboard',
+      nav_plan: 'Plan',
+      nav_experiences: 'Expériences',
+      nav_merch: 'Merchandising',
+      nav_pitch: 'Pitch',
+      hero_eyebrow: 'Concept Store Collaboratif — Maroc',
+      hero_tagline: '"Chaque fil raconte une histoire.<br>La tienne commence ici."',
+      hero_desc: 'Un concept store dédié à la mode durable marocaine — espace de rencontre entre tradition artisanale et design contemporain. Textile éthique, expériences immersives, collaborations locales.',
+      stat_sqm: 'm² au total',
+      stat_zones: 'Zones distinctes',
+      stat_trace: 'Traçabilité',
+      stat_fast: 'Fast-fashion',
+      s01_num: '01 — Nommer',
+      s01_title: 'Le nom du concept',
+      s01_desc: 'Quatre propositions ancrées dans la culture marocaine — une recommandation forte.',
+      recommended: 'Recommandé',
+      khayt_meaning: 'Le fil — référence au tissage traditionnel marocain',
+      khayt_desc: 'Court, mémorable, culturellement ancré. Fonctionne aussi bien en français qu\'en arabe. Évoque le métier, la connexion, la durabilité.',
+      loom_sub: 'Métier à tisser',
+      loom_meaning: 'Approche collaborative',
+      loom_desc: 'Moderne, inclusif, lisible à l\'international.',
+      tbilka_meaning: 'Technique de teinture indigo',
+      tbilka_desc: 'Authentique, artisanal, éco-responsable.',
+      footer_tagline: '"Chaque fil raconte une histoire. La tienne commence ici."',
+    },
+    en: {
+      nav_identity: 'Identity',
+      nav_moodboard: 'Moodboard',
+      nav_plan: 'Layout',
+      nav_experiences: 'Experiences',
+      nav_merch: 'Merchandising',
+      nav_pitch: 'Pitch',
+      hero_eyebrow: 'Collaborative Concept Store — Morocco',
+      hero_tagline: '"Every thread tells a story.<br>Yours begins here."',
+      hero_desc: 'A concept store dedicated to Moroccan sustainable fashion — a meeting point between artisanal tradition and contemporary design. Ethical textiles, immersive experiences, local collaborations.',
+      stat_sqm: 'sqm total',
+      stat_zones: 'Distinct zones',
+      stat_trace: 'Traceability',
+      stat_fast: 'Fast-fashion',
+      s01_num: '01 — Naming',
+      s01_title: 'The concept name',
+      s01_desc: 'Four proposals rooted in Moroccan culture — one strong recommendation.',
+      recommended: 'Recommended',
+      khayt_meaning: 'The thread — a reference to traditional Moroccan weaving',
+      khayt_desc: 'Short, memorable, culturally grounded. Works in both French and Arabic. Evokes craft, connection, and sustainability.',
+      loom_sub: 'Loom / Weaving frame',
+      loom_meaning: 'Collaborative approach',
+      loom_desc: 'Modern, inclusive, internationally legible.',
+      tbilka_meaning: 'Indigo dyeing technique',
+      tbilka_desc: 'Authentic, handcrafted, eco-responsible.',
+      footer_tagline: '"Every thread tells a story. Yours begins here."',
+    },
+    ar: {
+      nav_identity: 'الهوية',
+      nav_moodboard: 'لوحة المزاج',
+      nav_plan: 'المخطط',
+      nav_experiences: 'التجارب',
+      nav_merch: 'التسويق',
+      nav_pitch: 'العرض',
+      hero_eyebrow: 'متجر مفاهيمي تشاركي — المغرب',
+      hero_tagline: '"كل خيط يحكي قصة.<br>قصّتك تبدأ هنا."',
+      hero_desc: 'متجر مفاهيمي مخصص للموضة المستدامة المغربية — فضاء للقاء بين التراث الحرفي والتصميم المعاصر. أقمشة أخلاقية، تجارب غامرة، تعاون محلي.',
+      stat_sqm: 'م² إجمالاً',
+      stat_zones: 'مناطق متميزة',
+      stat_trace: 'قابلية التتبع',
+      stat_fast: 'موضة سريعة',
+      s01_num: '٠١ — التسمية',
+      s01_title: 'اسم المفهوم',
+      s01_desc: 'أربعة مقترحات متجذّرة في الثقافة المغربية — وتوصية قوية واحدة.',
+      recommended: 'موصى به',
+      khayt_meaning: 'الخيط — إشارة إلى النسيج التقليدي المغربي',
+      khayt_desc: 'قصير، لا يُنسى، متجذّر ثقافياً. يعمل بنفس الكفاءة بالعربية والفرنسية. يستحضر الحرفة والتواصل والاستدامة.',
+      loom_sub: 'نول النسيج',
+      loom_meaning: 'نهج تشاركي',
+      loom_desc: 'عصري، شامل، مقروء دولياً.',
+      tbilka_meaning: 'تقنية الصباغة بالنيلة',
+      tbilka_desc: 'أصيل، حرفي، صديق للبيئة.',
+      footer_tagline: '"كل خيط يحكي قصة. قصّتك تبدأ هنا."',
+    }
+  };
+
+  // Full page content translations (replace innerHTML of entire sections)
+  const sectionTranslations = {
+    fr: {
+      s02_header: `<div><span class="section-num">02 — Identité visuelle</span><h2 class="section-title">Palette de couleurs</h2></div><p class="section-desc">Inspirée des teintures naturelles, des terres et des architectures marocaines.</p>`,
+      s02b_header: `<div><span class="section-num">02 — Identité visuelle</span><h2 class="section-title">Charte typographique</h2></div><p class="section-desc">Luxe accessible. Hiérarchie claire. Sensation artisanale.</p>`,
+      s03_header: `<div><span class="section-num">03 — Moodboard</span><h2 class="section-title">Trois zones, trois ambiances</h2></div><p class="section-desc">De l'accueil sensoriel à l'atelier participatif.</p>`,
+      s04_header: `<div><span class="section-num">04 — Aménagement</span><h2 class="section-title">Plan d'aménagement 120 m²</h2></div><p class="section-desc">Flux circulaire — de l'entrée à la caisse, chaque pas est pensé.</p>`,
+      s05_header: `<div><span class="section-num">05 — Expériences clients</span><h2 class="section-title">Trois signatures mémorables</h2></div><p class="section-desc">Des moments inoubliables — pas de simples transactions.</p>`,
+      s06_header: `<div><span class="section-num">06 — Merchandising</span><h2 class="section-title">Présentation des produits</h2></div><p class="section-desc">Chaque rayon raconte une histoire. Chaque détail justifie le prix.</p>`,
+      s07_header: `<div><span class="section-num">07 — Pitch deck</span><h2 class="section-title">Texte de présentation</h2></div><p class="section-desc">Pour présenter KHAYT à des partenaires, investisseurs ou jurys.</p>`,
+    },
+    en: {
+      s02_header: `<div><span class="section-num">02 — Visual Identity</span><h2 class="section-title">Colour palette</h2></div><p class="section-desc">Inspired by natural dyes, earthy tones and Moroccan architecture.</p>`,
+      s02b_header: `<div><span class="section-num">02 — Visual Identity</span><h2 class="section-title">Typography charter</h2></div><p class="section-desc">Accessible luxury. Clear hierarchy. Artisanal feel.</p>`,
+      s03_header: `<div><span class="section-num">03 — Moodboard</span><h2 class="section-title">Three zones, three moods</h2></div><p class="section-desc">From sensory welcome to participatory workshop.</p>`,
+      s04_header: `<div><span class="section-num">04 — Layout</span><h2 class="section-title">120 m² floor plan</h2></div><p class="section-desc">Circular flow — from entrance to checkout, every step is intentional.</p>`,
+      s05_header: `<div><span class="section-num">05 — Customer Experiences</span><h2 class="section-title">Three memorable signatures</h2></div><p class="section-desc">Unforgettable moments — not just transactions.</p>`,
+      s06_header: `<div><span class="section-num">06 — Merchandising</span><h2 class="section-title">Product presentation</h2></div><p class="section-desc">Every rack tells a story. Every detail justifies the price.</p>`,
+      s07_header: `<div><span class="section-num">07 — Pitch deck</span><h2 class="section-title">Presentation text</h2></div><p class="section-desc">To present KHAYT to partners, investors or judges.</p>`,
+    },
+    ar: {
+      s02_header: `<div><span class="section-num">٠٢ — الهوية البصرية</span><h2 class="section-title">لوحة الألوان</h2></div><p class="section-desc">مستوحاة من الأصباغ الطبيعية وتربة المغرب وعمارته.</p>`,
+      s02b_header: `<div><span class="section-num">٠٢ — الهوية البصرية</span><h2 class="section-title">الدليل الطباعي</h2></div><p class="section-desc">فخامة في متناول الجميع. تسلسل هرمي واضح. إحساس حرفي.</p>`,
+      s03_header: `<div><span class="section-num">٠٣ — لوحة المزاج</span><h2 class="section-title">ثلاث مناطق، ثلاثة أجواء</h2></div><p class="section-desc">من الاستقبال الحسّي إلى ورشة المشاركة.</p>`,
+      s04_header: `<div><span class="section-num">٠٤ — التخطيط</span><h2 class="section-title">مخطط ١٢٠ م²</h2></div><p class="section-desc">تدفق دائري — من المدخل إلى الصندوق، كل خطوة مدروسة.</p>`,
+      s05_header: `<div><span class="section-num">٠٥ — تجارب العملاء</span><h2 class="section-title">ثلاث تجارب لا تُنسى</h2></div><p class="section-desc">لحظات استثنائية — لا مجرد معاملات تجارية.</p>`,
+      s06_header: `<div><span class="section-num">٠٦ — التسويق</span><h2 class="section-title">عرض المنتجات</h2></div><p class="section-desc">كل رف يروي قصة. كل تفصيل يُبرّر السعر.</p>`,
+      s07_header: `<div><span class="section-num">٠٧ — عرض المشروع</span><h2 class="section-title">نص التقديم</h2></div><p class="section-desc">لتقديم KHAYT إلى الشركاء والمستثمرين والمحكّمين.</p>`,
+    }
+  };
+
+  // Content blocks for palette tips
+  const paletteTips = {
+    fr: [
+      "Indigo sur les vitrines et l'identité principale — accrocheur à distance, ancré culturellement.",
+      "Terracotta pour les accents, l'éclairage ambiant et les éléments décoratifs — chaleur nord-africaine.",
+      "Blanc cassé pour les fonds intérieurs — pureté, minimalisme et espace de respiration."
+    ],
+    en: [
+      "Indigo on window displays and the primary brand identity — striking from a distance, culturally grounded.",
+      "Terracotta for accents, ambient lighting and decorative elements — North African warmth.",
+      "Off-white for interior backgrounds — purity, minimalism and breathing space."
+    ],
+    ar: [
+      "الأزرق النيلي على الواجهات والهوية الرئيسية — لافت من بُعد، راسخ ثقافياً.",
+      "التراكوتا للتفاصيل والإضاءة المحيطة والعناصر الزخرفية — دفء شمال أفريقيا.",
+      "الأبيض الكسر للخلفيات الداخلية — النقاء والبساطة ومساحة التنفس."
+    ]
+  };
+
+  // Mood zone data
+  const moodZones = {
+    fr: [
+      { label: 'Zone<br>Découverte', items: [
+        ['Béton poli + tadelakt marocain', 'Matières brutes, authenticité'],
+        ['Spots LED blanc chaud 3000K', 'Lumière naturelle maximale'],
+        ['Racks métalliques + grand miroir', 'Épuré, aéré'],
+        ['Textiles en dégradé de couleur', 'Guide visuel du regard'],
+      ]},
+      { label: 'Zone<br>Ateliers', items: [
+        ['Tables bois brut + paniers tressés', 'Artisanat visible'],
+        ['Métier à tisser exposé et actif', 'Processus = valeur ajoutée'],
+        ['Lumière diffuse, lampadaires arc', 'Chaleur et intimité'],
+        ['Peaux de teinture suspendues', 'Transparence du savoir-faire'],
+      ]},
+      { label: 'Vestiaires<br>& Caisse', items: [
+        ['Bois clair + rideaux lin indigo', 'Luxe naturel, discret'],
+        ['Spot 4000K rendu couleur exact', 'Perception fidèle du textile'],
+        ['Peignoir KHAYT fourni', 'Détail premium inoubliable'],
+        ['Spritz parfumé marocain', 'Expérience sensorielle totale'],
+      ]},
+    ],
+    en: [
+      { label: 'Discovery<br>Zone', items: [
+        ['Polished concrete + Moroccan tadelakt', 'Raw materials, authenticity'],
+        ['Warm white LED spots 3000K', 'Maximum natural light feel'],
+        ['Metal racks + large mirror', 'Clean, airy layout'],
+        ['Colour-gradient textiles', 'Visual guide for the eye'],
+      ]},
+      { label: 'Workshop<br>Zone', items: [
+        ['Raw wood tables + woven baskets', 'Craftsmanship on display'],
+        ['Active, exposed loom', 'Process = added value'],
+        ['Diffuse light, arc floor lamps', 'Warmth and intimacy'],
+        ['Hanging dye skins', 'Transparent know-how'],
+      ]},
+      { label: 'Fitting rooms<br>& Checkout', items: [
+        ['Light wood + indigo linen curtains', 'Natural, understated luxury'],
+        ['4000K spot for true colour rendering', 'Faithful textile perception'],
+        ['KHAYT robe provided', 'Unforgettable premium touch'],
+        ['Moroccan scented spritz', 'Total sensory experience'],
+      ]},
+    ],
+    ar: [
+      { label: 'منطقة<br>الاكتشاف', items: [
+        ['خرسانة مصقولة + تادلاكت مغربي', 'مواد خام، أصالة'],
+        ['بقع LED أبيض دافئ 3000K', 'أقصى إحساس بالضوء الطبيعي'],
+        ['رفوف معدنية + مرآة كبيرة', 'تصميم نظيف ومريح'],
+        ['أقمشة متدرجة الألوان', 'دليل بصري للعين'],
+      ]},
+      { label: 'منطقة<br>الورش', items: [
+        ['طاولات خشب خام + سلال مضفورة', 'الحرفة في العرض'],
+        ['نول ناشط ومكشوف', 'العملية = قيمة مضافة'],
+        ['إضاءة ناعمة، مصابيح أرضية قوسية', 'الدفء والحميمية'],
+        ['جلود صباغة معلّقة', 'شفافية المعرفة الحرفية'],
+      ]},
+      { label: 'غرف القياس<br>والصندوق', items: [
+        ['خشب فاتح + ستائر كتان نيلي', 'فخامة طبيعية وهادئة'],
+        ['بقعة 4000K لتشغيل الألوان الحقيقية', 'إدراك دقيق للنسيج'],
+        ['رداء KHAYT مُقدَّم', 'لمسة فاخرة لا تُنسى'],
+        ['رشّاش عطر مغربي', 'تجربة حسية كاملة'],
+      ]},
+    ]
+  };
+
+  // Experiences data
+  const experiences = {
+    fr: [
+      { num: 'Expérience 01', title: 'Les Mains du Métier', sub: 'Atelier participatif de tissage et teinture', rows: [
+        ['Format', 'Atelier 2h, maximum 6 personnes par session'],
+        ['Dates', 'Jeudi & samedi, 14h–16h'],
+        ['Tarif', '350 MAD tout inclus — matériel + thé + pâtisserie'],
+        ['Résultat', 'Pièce créée à emporter, ou offerte à une association locale'],
+        ['Impact', 'Connexion émotionnelle profonde avec l\'artisanat, contenu Instagram organique'],
+      ]},
+      { num: 'Expérience 02', title: 'Conversations Colorées', sub: 'Événement mensuel vernissage + DJ live', rows: [
+        ['Format', 'Vernissage mensuel en soirée, 20h–23h'],
+        ['Public', 'Créatifs, étudiants, influenceurs, familles'],
+        ['Entrée', 'Gratuite — cocktail marocain inclus'],
+        ['Programme', 'Expo collaborative · Panel durabilité · DJ live électro marocaine'],
+        ['Surprise', 'Drop de pièces limitées en fin de soirée'],
+      ]},
+      { num: 'Expérience 03', title: 'Capsule Artisan', sub: 'Collaboration trimestrielle en édition limitée', rows: [
+        ['Format', '1 collaboration par trimestre, 50–100 pièces numérotées'],
+        ['Exemple', 'Coopérative Azemmour × teinture indigo naturelle'],
+        ['Exemple', 'Collectif Street Art Marrakech × pièces peintes à la main'],
+        ['Tarif', '+40% vs collection standard — justifié par l\'exclusivité'],
+        ['Impact', 'Fidélité client · Buzz organique · Soutien direct aux créateurs locaux'],
+      ]},
+    ],
+    en: [
+      { num: 'Experience 01', title: 'Hands of the Craft', sub: 'Participatory weaving & dyeing workshop', rows: [
+        ['Format', '2h workshop, max 6 people per session'],
+        ['Dates', 'Thursday & Saturday, 2pm–4pm'],
+        ['Price', '350 MAD all-inclusive — materials + tea + pastry'],
+        ['Outcome', 'A piece to take home, or donate to a local charity'],
+        ['Impact', 'Deep emotional connection with craft, organic Instagram content'],
+      ]},
+      { num: 'Experience 02', title: 'Coloured Conversations', sub: 'Monthly vernissage + live DJ event', rows: [
+        ['Format', 'Monthly evening vernissage, 8pm–11pm'],
+        ['Audience', 'Creatives, students, influencers, families'],
+        ['Entry', 'Free — Moroccan cocktail included'],
+        ['Programme', 'Collaborative expo · Sustainability panel · Moroccan electro DJ'],
+        ['Surprise', 'Limited-edition drop at the end of the evening'],
+      ]},
+      { num: 'Experience 03', title: 'Artisan Capsule', sub: 'Quarterly limited-edition collaboration', rows: [
+        ['Format', '1 collaboration per quarter, 50–100 numbered pieces'],
+        ['Example', 'Azemmour Cooperative × natural indigo dyeing'],
+        ['Example', 'Marrakech Street Art Collective × hand-painted pieces'],
+        ['Price', '+40% vs standard collection — justified by exclusivity'],
+        ['Impact', 'Customer loyalty · Organic buzz · Direct support for local creators'],
+      ]},
+    ],
+    ar: [
+      { num: 'تجربة ٠١', title: 'أيدي الحرفة', sub: 'ورشة نسيج وصباغة تشاركية', rows: [
+        ['الصيغة', 'ورشة ٢ ساعة، بحد أقصى ٦ أشخاص لكل جلسة'],
+        ['المواعيد', 'الخميس والسبت، من الساعة ٢ إلى ٤ مساءً'],
+        ['السعر', '٣٥٠ درهم شامل — مواد + شاي + معجنات'],
+        ['النتيجة', 'قطعة لأخذها أو التبرع بها لجمعية محلية'],
+        ['التأثير', 'ارتباط عاطفي عميق بالحرفة، محتوى عضوي على انستغرام'],
+      ]},
+      { num: 'تجربة ٠٢', title: 'محادثات ملونة', sub: 'حفل افتتاح شهري + دي جي مباشر', rows: [
+        ['الصيغة', 'افتتاح شهري مسائي، من ٨ إلى ١١ مساءً'],
+        ['الجمهور', 'مبدعون، طلاب، مؤثرون، عائلات'],
+        ['الدخول', 'مجاني — كوكتيل مغربي مشمول'],
+        ['البرنامج', 'معرض تشاركي · نقاش الاستدامة · دي جي إلكترو مغربي مباشر'],
+        ['المفاجأة', 'إطلاق قطع محدودة الإصدار في نهاية السهرة'],
+      ]},
+      { num: 'تجربة ٠٣', title: 'كبسولة الحرفي', sub: 'تعاون فصلي بإصدار محدود', rows: [
+        ['الصيغة', 'تعاون واحد كل ربع سنة، ٥٠–١٠٠ قطعة مرقّمة'],
+        ['مثال', 'تعاونية أزمور × الصباغة بالنيلة الطبيعية'],
+        ['مثال', 'جماعة فن الشارع مراكش × قطع مرسومة باليد'],
+        ['السعر', '+٤٠٪ مقارنة بالمجموعة العادية — مبرر بالحصرية'],
+        ['التأثير', 'ولاء العملاء · ضجة عضوية · دعم مباشر للمبدعين المحليين'],
+      ]},
+    ]
+  };
+
+  // Merch data
+  const merchData = {
+    fr: [
+      { icon: '🏪', title: 'Présentation en magasin', items: ['Dégradé indigo (clair → foncé) sur les racks centraux', 'Niches murales par artisan avec courte biographie encadrée', 'Mannequins épurés sans visage — focus sur le textile', 'Zones matières : lin / coton bio / soie teinture naturelle', 'Tables rondes de layering pour composer des outfits'] },
+      { icon: '🏷️', title: 'Signalétique', items: ['Tags kraft avec icônes durabilité (eau économisée, coton bio)', 'Fiche artisan encadrée sous chaque collection, 50 mots max', 'QR code discret → vidéo du processus de création', 'Conseils d\'entretien teinture naturelle sur étiquette accrochée'] },
+      { icon: '📦', title: 'Packaging premium', items: ['Carton recyclé, logo KHAYT en embossage (pas imprimé)', 'Papier de soie indigo foncé réutilisable comme foulard', 'Ruban en lin naturel + pendentif bois gravé "KHAYT"', 'Surprise : sachet de graines aromatiques marocaines', 'Carton bio artisan + conseils entretien glissés dans la boîte'] },
+      { icon: '🪟', title: 'Vitrines extérieures', items: ['1 mannequin haute couture + 2 accents tissu éparpillés', 'Éclairage dramatique directionnel sur fond indigo', 'Renouvellement mensuel systématique', 'Mise en scène du processus artisanal (outils exposés)'] },
+    ],
+    en: [
+      { icon: '🏪', title: 'In-store display', items: ['Indigo gradient (light → dark) on central racks', 'Wall niches per artisan with framed short biography', 'Faceless minimal mannequins — textile is the focus', 'Material zones: linen / organic cotton / natural-dye silk', 'Round layering tables to compose outfits'] },
+      { icon: '🏷️', title: 'Signage', items: ['Kraft tags with sustainability icons (water saved, organic cotton)', 'Framed artisan card under each collection, max 50 words', 'Discreet QR code → video of the creation process', 'Natural dye care instructions on a hang tag'] },
+      { icon: '📦', title: 'Premium packaging', items: ['Recycled cardboard, KHAYT logo in embossing (not printed)', 'Dark indigo tissue paper reusable as a scarf', 'Natural linen ribbon + engraved wood pendant "KHAYT"', 'Surprise: pouch of Moroccan aromatic seeds', 'Artisan bio card + care instructions slipped inside the box'] },
+      { icon: '🪟', title: 'Window displays', items: ['1 couture mannequin + 2 scattered fabric accents', 'Dramatic directional lighting on an indigo background', 'Systematic monthly renewal', 'Staging of the artisanal process (tools on display)'] },
+    ],
+    ar: [
+      { icon: '🏪', title: 'العرض داخل المتجر', items: ['تدرج نيلي (فاتح → غامق) على الرفوف المركزية', 'تجاويف جدارية لكل حرفي مع سيرة ذاتية قصيرة مؤطّرة', 'مانيكانات بسيطة بلا وجه — التركيز على النسيج', 'مناطق المواد: كتان / قطن عضوي / حرير صباغة طبيعية', 'طاولات دائرية للتلبيس لتنسيق الأزياء'] },
+      { icon: '🏷️', title: 'اللافتات', items: ['بطاقات كرافت مع أيقونات الاستدامة (الماء الموفَّر، القطن العضوي)', 'بطاقة الحرفي مؤطّرة تحت كل مجموعة، بحد أقصى ٥٠ كلمة', 'رمز QR خفي ← فيديو عملية الإنشاء', 'تعليمات العناية بالصباغة الطبيعية على بطاقة معلّقة'] },
+      { icon: '📦', title: 'تغليف فاخر', items: ['كرتون معاد تدويره، شعار KHAYT بالنقش (لا بالطباعة)', 'ورق حرير نيلي داكن قابل لإعادة الاستخدام كوشاح', 'شريط كتان طبيعي + قلادة خشبية منقوشة "KHAYT"', 'مفاجأة: كيس بذور عطرية مغربية', 'بطاقة حرفي + تعليمات العناية داخل الصندوق'] },
+      { icon: '🪟', title: 'واجهات العرض الخارجية', items: ['مانيكان واحد للأزياء الراقية + نسيجان مبعثران', 'إضاءة درامية اتجاهية على خلفية نيلية', 'تجديد شهري منتظم', 'تمثيل عملية الحرف (أدوات معروضة)'] },
+    ]
+  };
+
+  // Pitch data
+  const pitchData = {
+    fr: {
+      tagline: '"Chaque fil raconte une histoire. La tienne commence ici."',
+      pillars: ['Mode durable', 'Artisanat marocain', 'Expérience immersive', 'Impact local direct', 'Traçabilité totale', 'Zéro greenwashing'],
+      paragraphs: [
+        'KHAYT est un <span class="pitch-highlight">concept store dédié à la mode durable marocaine</span>, pensé comme un espace de rencontre entre tradition artisanale et design contemporain. Bien au-delà d\'une simple boutique, KHAYT est une expérience immersive où chaque client devient co-créateur d\'une histoire textile.',
+        'Nous collaborons directement avec des <span class="pitch-highlight">coopératives artisanales et des collectifs créatifs marocains</span> pour proposer des pièces exclusives, traçables et éthiques. Zéro fast-fashion, zéro greenwashing — 100% transparence sur le processus de fabrication. Chaque vêtement porte le nom de l\'artisan qui l\'a créé.',
+        'L\'espace de 120 m² est structuré en <span class="pitch-highlight">trois zones complémentaires</span> : une zone de découverte sensorielle, un atelier participatif ouvert au public, et des vestiaires conçus comme un rituel de bien-être. Nos trois expériences signature — ateliers de tissage, événements collaboratifs, et capsules artisans en édition limitée — transforment chaque visite en moment de connexion.',
+        'KHAYT cible une <span class="pitch-highlight">clientèle consciente, urbaine et curieuse</span>, sensible à l\'impact de ses achats. Notre modèle crée de la valeur pour toute la chaîne : artisans rémunérés équitablement, clients enrichis culturellement, tissu local renforcé. Ce n\'est pas une boutique — c\'est un mouvement.',
+      ]
+    },
+    en: {
+      tagline: '"Every thread tells a story. Yours begins here."',
+      pillars: ['Sustainable fashion', 'Moroccan craftsmanship', 'Immersive experience', 'Direct local impact', 'Full traceability', 'Zero greenwashing'],
+      paragraphs: [
+        'KHAYT is a <span class="pitch-highlight">concept store dedicated to Moroccan sustainable fashion</span>, conceived as a meeting point between artisanal tradition and contemporary design. Far beyond a simple boutique, KHAYT is an immersive experience where every customer becomes a co-creator of a textile story.',
+        'We collaborate directly with <span class="pitch-highlight">Moroccan artisan cooperatives and creative collectives</span> to offer exclusive, traceable and ethical pieces. Zero fast-fashion, zero greenwashing — 100% transparency on the manufacturing process. Every garment bears the name of the artisan who made it.',
+        'The 120 m² space is structured into <span class="pitch-highlight">three complementary zones</span>: a sensory discovery area, a participatory workshop open to the public, and fitting rooms designed as a wellness ritual. Our three signature experiences — weaving workshops, collaborative events, and limited-edition artisan capsules — turn every visit into a moment of connection.',
+        'KHAYT targets a <span class="pitch-highlight">conscious, urban and curious clientele</span>, sensitive to the impact of their purchases. Our model creates value across the entire chain: artisans paid fairly, customers enriched culturally, local fabric strengthened. This is not a boutique — it\'s a movement.',
+      ]
+    },
+    ar: {
+      tagline: '"كل خيط يحكي قصة. قصّتك تبدأ هنا."',
+      pillars: ['موضة مستدامة', 'الحرف المغربية', 'تجربة غامرة', 'تأثير محلي مباشر', 'قابلية التتبع الكاملة', 'صفر غسيل أخضر'],
+      paragraphs: [
+        'KHAYT هو <span class="pitch-highlight">متجر مفاهيمي مخصص للموضة المستدامة المغربية</span>، مُتصوَّر كفضاء للقاء بين التراث الحرفي والتصميم المعاصر. أبعد بكثير من مجرد متجر، KHAYT تجربة غامرة يصبح فيها كل عميل مُشاركاً في صياغة قصة نسيجية.',
+        'نتعاون مباشرة مع <span class="pitch-highlight">التعاونيات الحرفية والتجمعات الإبداعية المغربية</span> لتقديم قطع حصرية وقابلة للتتبع وأخلاقية. لا موضة سريعة، لا غسيل أخضر — شفافية ١٠٠٪ في عملية الإنتاج. كل قطعة تحمل اسم الحرفي الذي صنعها.',
+        'تنقسم مساحة ١٢٠ م² إلى <span class="pitch-highlight">ثلاث مناطق متكاملة</span>: منطقة اكتشاف حسّي، وورشة تشاركية مفتوحة للعامة، وغرف قياس مُصمَّمة كطقس للرعاية الذاتية. تجاربنا الثلاث المميزة — ورش النسيج والفعاليات التشاركية وكبسولات الحرفيين المحدودة — تحوّل كل زيارة إلى لحظة تواصل.',
+        'يستهدف KHAYT <span class="pitch-highlight">عملاء واعين وحضريين وفضوليين</span>، يهتمون بتأثير مشترياتهم. نموذجنا يخلق قيمة على طول السلسلة بأكملها: حرفيون بأجور عادلة، عملاء يثرون ثقافياً، نسيج محلي معزَّز. هذا ليس متجراً — إنه حركة.',
+      ]
+    }
+  };
+
+  // Plan / layout legend data
+  const legendData = {
+    fr: [
+      { name: 'Vitrines extérieures', detail: 'Changement mensuel', size: '6×2 m' },
+      { name: 'Accueil + Exposition', detail: 'Racks, niches, miroir', size: '60 m²' },
+      { name: 'Zone Ateliers', detail: 'Métier à tisser, tables', size: '40 m²' },
+      { name: 'Vestiaires + Caisse', detail: '3 cabines, banquette', size: '20 m²' },
+      { name: 'Stock + Sanitaires', detail: 'Accès personnel', size: '5 m²' },
+    ],
+    en: [
+      { name: 'Window displays', detail: 'Monthly change', size: '6×2 m' },
+      { name: 'Welcome + Exhibition', detail: 'Racks, niches, mirror', size: '60 m²' },
+      { name: 'Workshop zone', detail: 'Loom, tables', size: '40 m²' },
+      { name: 'Fitting rooms + Checkout', detail: '3 cabins, bench seat', size: '20 m²' },
+      { name: 'Stock + Facilities', detail: 'Staff only', size: '5 m²' },
+    ],
+    ar: [
+      { name: 'واجهات العرض الخارجية', detail: 'تغيير شهري', size: '٦×٢ م' },
+      { name: 'الاستقبال + المعرض', detail: 'رفوف، تجاويف، مرآة', size: '٦٠ م²' },
+      { name: 'منطقة الورش', detail: 'النول، الطاولات', size: '٤٠ م²' },
+      { name: 'غرف القياس + الصندوق', detail: '٣ كبائن، مقعد', size: '٢٠ م²' },
+      { name: 'المخزن + المرافق', detail: 'للموظفين فقط', size: '٥ م²' },
+    ]
+  };
+
+  // Typo card subtitles
+  const typoData = {
+    fr: ['Collections durables', 'Artisans partenaires', 'Fait à la main,<br>avec soin.', 'Descriptions produits, signalétique en magasin et étiquettes. Minimum 18px en affichage mural pour la lisibilité.'],
+    en: ['Sustainable collections', 'Partner artisans', 'Handmade,<br>with care.', 'Product descriptions, in-store signage and labels. Minimum 18px for wall display legibility.'],
+    ar: ['مجموعات مستدامة', 'حرفيون شركاء', 'صُنع يدوياً،<br>بعناية.', 'وصف المنتجات واللافتات داخل المتجر والملصقات. ١٨ بكسل كحد أدنى للقراءة على الجدران.'],
+  };
+
+  let currentLang = 'en';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.body.classList.toggle('rtl', lang === 'ar');
+
+    // Update lang buttons
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.toLowerCase() === lang.toUpperCase().toLowerCase() || btn.textContent === lang.toUpperCase());
+    });
+
+    const t = translations[lang];
+
+    // Update data-i18n elements
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (t[key] !== undefined) {
+        el.innerHTML = t[key];
+      }
+    });
+
+    // Section headers
+    const st = sectionTranslations[lang];
+    const sectionHeaders = document.querySelectorAll('.section-header');
+    const headerKeys = ['s02_header','s02b_header','s03_header','s04_header','s05_header','s06_header','s07_header'];
+    sectionHeaders.forEach((hdr, i) => {
+      if (i > 0 && headerKeys[i-1]) {
+        hdr.innerHTML = st[headerKeys[i-1]];
+      }
+    });
+
+    // Palette tips
+    const tips = document.querySelectorAll('.palette-tip p');
+    paletteTips[lang].forEach((txt, i) => { if (tips[i]) tips[i].textContent = txt; });
+
+    // Mood zones
+    const moodCards = document.querySelectorAll('.mood-card');
+    const mz = moodZones[lang];
+    moodCards.forEach((card, ci) => {
+      if (!mz[ci]) return;
+      const labelEl = card.querySelector('.mood-zone-label');
+      if (labelEl) labelEl.innerHTML = mz[ci].label;
+      const items = card.querySelectorAll('.mood-item');
+      mz[ci].items.forEach((item, ii) => {
+        if (!items[ii]) return;
+        const p = items[ii].querySelector('p');
+        const s = items[ii].querySelector('span');
+        if (p) p.textContent = item[0];
+        if (s) s.textContent = item[1];
+      });
+    });
+
+    // Plan legend
+    const legendRows = document.querySelectorAll('.legend-row');
+    const ld = legendData[lang];
+    const legendTitle = document.querySelector('.legend-title');
+    if (legendTitle) legendTitle.textContent = lang === 'fr' ? 'Zones & dimensions' : lang === 'en' ? 'Zones & dimensions' : 'المناطق والأبعاد';
+    legendRows.forEach((row, i) => {
+      if (!ld[i]) return;
+      const name = row.querySelector('.legend-name');
+      const detail = row.querySelector('.legend-detail');
+      const size = row.querySelector('.legend-size');
+      if (name) name.textContent = ld[i].name;
+      if (detail) detail.textContent = ld[i].detail;
+      if (size) size.textContent = ld[i].size;
+    });
+
+    // Plan top labels
+    const planTopH3 = document.querySelector('.plan-top h3');
+    const planTopP = document.querySelector('.plan-top p');
+    if (planTopH3) planTopH3.textContent = lang === 'fr' ? 'Vue 2D — Sens de circulation client' : lang === 'en' ? '2D View — Customer flow direction' : 'مخطط ثنائي الأبعاد — اتجاه تدفق العملاء';
+    if (planTopP) planTopP.textContent = lang === 'fr' ? '120 m² · Concept store premium' : lang === 'en' ? '120 m² · Premium concept store' : '١٢٠ م² · متجر مفاهيمي فاخر';
+
+    // Experiences
+    const expCards = document.querySelectorAll('.exp-card');
+    const exp = experiences[lang];
+    expCards.forEach((card, ci) => {
+      if (!exp[ci]) return;
+      const numEl = card.querySelector('.exp-num');
+      const titleEl = card.querySelector('.exp-title');
+      const subEl = card.querySelector('.exp-sub');
+      if (numEl) numEl.textContent = exp[ci].num;
+      if (titleEl) titleEl.textContent = exp[ci].title;
+      if (subEl) subEl.textContent = exp[ci].sub;
+      const rows = card.querySelectorAll('.exp-row');
+      exp[ci].rows.forEach((row, ri) => {
+        if (!rows[ri]) return;
+        const key = rows[ri].querySelector('.exp-key');
+        const val = rows[ri].querySelector('.exp-val');
+        if (key) key.textContent = row[0];
+        if (val) val.textContent = row[1];
+      });
+    });
+
+    // Merch cards
+    const merch = document.querySelectorAll('.merch-card');
+    const md = merchData[lang];
+    merch.forEach((card, ci) => {
+      if (!md[ci]) return;
+      const titleEl = card.querySelector('.merch-card-title');
+      if (titleEl) titleEl.textContent = md[ci].title;
+      const listItems = card.querySelectorAll('.merch-list li');
+      md[ci].items.forEach((item, ii) => {
+        if (listItems[ii]) listItems[ii].textContent = item;
+      });
+    });
+
+    // Pitch section
+    const pd = pitchData[lang];
+    const pitchTagline = document.querySelector('.pitch-tagline');
+    if (pitchTagline) pitchTagline.textContent = pd.tagline;
+    const pillarTags = document.querySelectorAll('.pillar-tag');
+    pd.pillars.forEach((p, i) => { if (pillarTags[i]) pillarTags[i].textContent = p; });
+    const pitchParas = document.querySelectorAll('.pitch-content p');
+    pd.paragraphs.forEach((p, i) => { if (pitchParas[i]) pitchParas[i].innerHTML = p; });
+
+    // Typography card content
+    const typoSubtitle = document.querySelector('.typo-card:not(.span2):nth-of-type(2) p:first-of-type');
+    const typoParagraphs = document.querySelectorAll('.typo-card p[style]');
+    const td = typoData[lang];
+    const typoLines = document.querySelectorAll('.typo-card[style*="Montserrat"] p, .typo-card p[style*="Montserrat"]');
+    // Update typo card sample texts
+    const typoCards = document.querySelectorAll('.typo-card');
+    typoCards.forEach(card => {
+      const roleTag = card.querySelector('.typo-role-tag');
+      if (!roleTag) return;
+      const role = roleTag.textContent.trim();
+      if (role === 'Sous-titres' || role === 'Subtitles' || role === 'العناوين الفرعية') {
+        const ps = card.querySelectorAll('p[style]');
+        if (ps[0]) ps[0].textContent = td[0];
+        if (ps[1]) ps[1].textContent = td[1];
+        // Update role tag text
+        roleTag.textContent = lang === 'fr' ? 'Sous-titres' : lang === 'en' ? 'Subtitles' : 'العناوين الفرعية';
+      }
+      if (role === 'Packaging' || role === 'التغليف') {
+        const p = card.querySelector('p[style]');
+        if (p) p.innerHTML = td[2];
+        roleTag.textContent = lang === 'fr' ? 'Packaging' : lang === 'en' ? 'Packaging' : 'التغليف';
+      }
+      if (role === 'Corps de texte' || role === 'Body text' || role === 'نص الجسم') {
+        const p = card.querySelector('p[style]');
+        if (p) p.textContent = td[3];
+        roleTag.textContent = lang === 'fr' ? 'Corps de texte' : lang === 'en' ? 'Body text' : 'نص الجسم';
+      }
+    });
+
+    // Swatch names and roles
+    const swatchData = {
+      fr: [['Indigo foncé','Principal'],['Beige naturel','Secondaire'],['Terracotta','Accent'],['Blanc cassé','Fond'],['Noir charbon','Texte']],
+      en: [['Deep indigo','Primary'],['Natural beige','Secondary'],['Terracotta','Accent'],['Off-white','Background'],['Charcoal','Text']],
+      ar: [['نيلي غامق','رئيسي'],['بيج طبيعي','ثانوي'],['تيراكوتا','لهجة'],['أبيض مكسور','خلفية'],['رمادي فحمي','نص']],
+    };
+    const swatches = document.querySelectorAll('.swatch-big');
+    swatchData[lang].forEach((sw, i) => {
+      if (!swatches[i]) return;
+      const name = swatches[i].querySelector('.sw-name');
+      const role = swatches[i].querySelector('.sw-role');
+      if (name) name.textContent = sw[0];
+      if (role) role.textContent = sw[1];
+    });
+  }
+
+  // Initialize with English
+  setLang('en');
+</script>
+
+
+</body>
+</html>
